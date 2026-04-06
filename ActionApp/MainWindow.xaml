@@ -6,11 +6,16 @@
         xmlns:local="clr-namespace:ActionApp"
         mc:Ignorable="d"
         Title="Stock Viewer"
-        Height="689"
-        Width="939"
+        Height="831"
+        Width="1093"
+        MinHeight="600"
+        MinWidth="800"
         Background="#FFC0CB">
     <Grid Margin="20">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="10"/>
             <RowDefinition Height="*"/>
@@ -28,6 +33,7 @@
                            FontSize="20"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center"
+                           
                            DockPanel.Dock="Left"/>
                 <Button Content="Load Data"
                         Width="120"
@@ -39,36 +45,33 @@
                         Foreground="Black"
                         BorderThickness="0"
                         FontWeight="SemiBold"
-                                  
                         FontSize="16"
                         Cursor="Hand"/>
             </DockPanel>
         </Border>
 
-        <!-- Таблица -->
+        <!-- Первая таблица -->
         <Border Grid.Row="2"
                 Background="#CD5C5C"
                 Padding="10"
                 CornerRadius="6"
                 BorderBrush="#E1E5EA"
-                BorderThickness="1" Margin="0,0,0,278">
+                BorderThickness="1" Margin="0,0,0,10">
             <DataGrid x:Name="dataGrid"
                 AutoGenerateColumns="False"
                 IsReadOnly="True"
                 RowHeight="34"
                 GridLinesVisibility="Horizontal"
                 BorderThickness="0"
-                
-                
                 HeadersVisibility="Column"
-                RowDetailsVisibilityMode="VisibleWhenSelected"
-                SelectionMode="Single" Margin="0,0,0,-11"  >
+                SelectionMode="Single">
 
                 <DataGrid.Resources>
                     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FFC0CB"/>
                     <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#FFC0CB"/>
                     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="Black"/>
                 </DataGrid.Resources>
+
                 <DataGrid.CellStyle>
                     <Style TargetType="DataGridCell">
                         <Setter Property="BorderThickness" Value="0"/>
@@ -85,48 +88,197 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
                     <DataGridTextColumn Header="Компания" Binding="{Binding Company}" Width="*"/>
-                    <DataGridTextColumn Header="Валюта" Binding="{Binding Currency}" Width="*"/>
-                    <DataGridTextColumn Header="Цена позавчера" Binding="{Binding PriceTwoDaysAgo, StringFormat=F2}" Width="1.1*"/>
-                    <DataGridTextColumn Header="Цена вчера" Binding="{Binding PriceYesterday, StringFormat=F2}" Width="*"/>
-                    <DataGridTextColumn Header="Цена(руб.)" Binding="{Binding PriceRub, StringFormat=F2}" Width="*"/>
-                    <DataGridTextColumn Header="Цена(usd.)" Binding="{Binding PriceUsd, StringFormat=F2}" Width="*"/>
-                    <DataGridTextColumn Header="Динамика" Binding="{Binding Dynamics, StringFormat=F2}" Width="*"/>
-                    <DataGridTextColumn Header="Прогноз(руб.)" Binding="{Binding PriceForecast, StringFormat=F2}" Width="*"  />
+                    <DataGridTextColumn Header="Валюта" Binding="{Binding Currency}" Width="80"/>
+                    <DataGridTextColumn Header="Цена позавчера" Binding="{Binding PriceTwoDaysAgo, StringFormat=F2}" Width="100"/>
+                    <DataGridTextColumn Header="Цена вчера" Binding="{Binding PriceYesterday, StringFormat=F2}" Width="90"/>
+                    <DataGridTextColumn Header="Цена(руб.)" Binding="{Binding PriceRub, StringFormat=F2}" Width="90"/>
+                    <DataGridTextColumn Header="Цена(usd.)" Binding="{Binding PriceUsd, StringFormat=F2}" Width="90"/>
+                    <DataGridTextColumn Header="Динамика" Binding="{Binding Dynamics, StringFormat=F2}" Width="80"/>
+                    <DataGridTextColumn Header="Прогноз(руб.)" Binding="{Binding PriceForecast, StringFormat=F2}" Width="100"/>
                 </DataGrid.Columns>
+
                 <DataGrid.RowStyle>
                     <Style TargetType="DataGridRow">
                         <Setter Property="Background" Value="#FFFFE0"/>
-
                         <Style.Triggers>
-
-
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="#FFC0CB"/>
                                 <Setter Property="BorderBrush" Value="#CD5C5C"/>
                             </Trigger>
-
-
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter Property="Background" Value="#FFC0CB"/>
-                                <Setter Property="Foreground" Value="#CD5C5C"/>
+                                <Setter Property="Foreground" Value="Black"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
                 </DataGrid.RowStyle>
-
             </DataGrid>
         </Border>
-        <TextBlock  x:Name="textBlock" 
-           HorizontalAlignment="Left" 
-           Margin="558,0,0,0" 
-           TextWrapping="Wrap" 
-           VerticalAlignment="Center" 
-           Height="35" 
-           Width="156"
-           FontWeight="Bold"           
-           FontSize="16"               
-           TextAlignment="Center"       
-           LineHeight="35"              
-           LineStackingStrategy="BlockLineHeight"/>
+
+        <!-- Панель покупки -->
+        <Border Grid.Row="3"
+                BorderBrush="Black" 
+                BorderThickness="1" 
+                HorizontalAlignment="Left" 
+                Background="#E9967A"
+                CornerRadius="6"
+                Padding="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Label Content="Покупка" 
+                       Grid.Column="0"
+                       HorizontalAlignment="Left" 
+                       FontSize="12"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center"/>
+
+
+
+                <Button Content="Купить" 
+                        Grid.Column="2"
+                        HorizontalAlignment="Left" 
+                        Height="30" 
+                        Width="100"
+                        Click="Bye_Click"
+                        Background="#CD5C5C"
+                        Foreground="Black"
+                        BorderThickness="0"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"/>
+            </Grid>
+        </Border>
+        <TextBox Name="TextBye"
+          HorizontalAlignment="Left" 
+          Height="24" 
+          Width="80"
+          TextWrapping="Wrap" 
+          Text="1" 
+          VerticalAlignment="Center"
+          Margin="446,0,0,0" Grid.Row="3"/>
+        <!-- Панель продажи -->
+        <Border Grid.Row="3"
+                BorderBrush="Black" 
+                BorderThickness="1" 
+                HorizontalAlignment="Right" 
+                Background="#E9967A"
+                CornerRadius="6"
+                Padding="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Label Content="Продажа" 
+                       Grid.Column="0"
+                       HorizontalAlignment="Left" 
+                       FontSize="12"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,0"/>
+
+                <Button Content="Продать" 
+                        Grid.Column="1"
+                        HorizontalAlignment="Left" 
+                        Height="30" 
+                        Width="100"
+                        Click="Sell_Click"
+                        Background="#CD5C5C"
+                        Foreground="Black"
+                        BorderThickness="0"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"/>
+            </Grid>
+        </Border>
+
+        <!-- Вторая таблица -->
+        <Border Grid.Row="5"
+                Background="#CD5C5C"
+                Padding="10"
+                CornerRadius="6"
+                BorderBrush="#E1E5EA"
+                BorderThickness="1">
+            <DataGrid x:Name="dataGridOwned"
+                AutoGenerateColumns="False"
+                IsReadOnly="True"
+                RowHeight="34"
+                GridLinesVisibility="Horizontal"
+                BorderThickness="0"
+                HeadersVisibility="Column"
+                SelectionMode="Single">
+
+                <DataGrid.Resources>
+                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FFC0CB"/>
+                    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#FFC0CB"/>
+                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="Black"/>
+                </DataGrid.Resources>
+
+                <DataGrid.CellStyle>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#FFC0CB"/>
+                                <Setter Property="Foreground" Value="Black"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.CellStyle>
+
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Компания" Binding="{Binding Company}" Width="*"/>
+                    <DataGridTextColumn Header="Валюта" Binding="{Binding Currency}" Width="80"/>
+                    <DataGridTextColumn Header="Цена покупки" Binding="{Binding Price, StringFormat=F2}" Width="100"/>
+                    <DataGridTextColumn Header="Количество" Binding="{Binding Quantity}" Width="80"/>
+                    <DataGridTextColumn Header="Текущая цена(руб.)" Binding="{Binding PriceRub, StringFormat=F2}" Width="120"/>
+                    <DataGridTextColumn Header="Текущая цена(usd.)" Binding="{Binding PriceUsd, StringFormat=F2}" Width="120"/>
+                    <DataGridTextColumn Header="Динамика" Binding="{Binding Dynamics, StringFormat=F2}" Width="80"/>
+                </DataGrid.Columns>
+
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="Background" Value="#FFFFE0"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#FFC0CB"/>
+                                <Setter Property="BorderBrush" Value="#CD5C5C"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#FFC0CB"/>
+                                <Setter Property="Foreground" Value="Black"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+            </DataGrid>
+        </Border>
+
+        <TextBlock x:Name="textBlock" 
+                   Grid.Row="3"
+                   HorizontalAlignment="Right" 
+                   VerticalAlignment="Bottom" 
+                   Height="35" 
+                   FontWeight="Bold"           
+                   FontSize="14"               
+                   TextAlignment="Center"       
+                   Margin="0,0,264,1"/>
+
+        <TextBlock x:Name="textBlock2" 
+                   Grid.Row="3"
+                   HorizontalAlignment="Left" 
+                   VerticalAlignment="Bottom" 
+                   Height="35"
+                 
+                   FontWeight="Bold"           
+                   FontSize="14"               
+                   TextAlignment="Center"       
+                   Margin="228,0,0,3"/>
     </Grid>
 </Window>

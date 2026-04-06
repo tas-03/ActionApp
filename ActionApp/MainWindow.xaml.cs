@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace ActionApp;
 
@@ -50,7 +51,9 @@ public partial class MainWindow : Window
             await AddActionsSale(saleEntities);
             usd = await Dollars();
             dataGrid.ItemsSource = GetActionsDollars(usd);
-            textBlock.Text = $"Курс USD: {usd}";
+            string formatUsd = usd.ToString("F2");
+            textBlock.Text = $"Курс USD: {formatUsd}";
+            await RefreshOwnedStocks();
         }
 
     }
@@ -127,19 +130,22 @@ public partial class MainWindow : Window
 
         var query = from action in context.Actions
                     join sale in context.ActionsInSale on action.Id equals sale.ActionsId
+                    where sale.Date.Date == DateTime.UtcNow.Date
                     let yesterday = context.ActionsInSale
-                        .Where(x => x.ActionsId == action.Id)
-                        .OrderBy(x => Math.Abs((x.Date.Date - DateTime.UtcNow.Date).TotalDays))
-                        .Select(x => x.Price)
-                        .FirstOrDefault() 
-                    let twoDaysAgo = context.ActionsInSale
                         .Where(x => x.ActionsId == action.Id)
                         .OrderBy(x => Math.Abs((x.Date.Date - DateTime.UtcNow.Date).TotalDays))
                         .Skip(1)
                         .Select(x => x.Price)
                         .FirstOrDefault() 
+                    let twoDaysAgo = context.ActionsInSale
+                        .Where(x => x.ActionsId == action.Id)
+                        .OrderBy(x => Math.Abs((x.Date.Date - DateTime.UtcNow.Date).TotalDays))
+                        .Skip(2)
+                        .Select(x => x.Price)
+                        .FirstOrDefault() 
                     select new ActionsDollars
                     {
+                        Id = action.Id,
                         Name = action.Name,
                         Company = action.Company ,
                         Currency = action.Currency,
@@ -169,5 +175,124 @@ public partial class MainWindow : Window
     {
         await Action();
 
+    }
+
+    private async void Sell_Click(object sender, RoutedEventArgs e)
+    {
+        using var context = new ApplicationDbContext(_options);
+        var selectedStock = dataGridOwned.SelectedItem as ActionsBought;
+
+        if (selectedStock == null)
+        {
+            MessageBox.Show("Пожалуйста, выберите акцию для продажи!");
+            return;
+        }
+        string text = TextBye.Text;
+        int number = int.Parse(text);
+        var existingStock = await context.ActionsOwned.FirstOrDefaultAsync(x => x.ActionsId == selectedStock.Id);
+        var myWallet = await context.Wallet.FirstOrDefaultAsync(x => x.Id == 1);
+        if (existingStock != null)
+        {
+            if (number > existingStock.Quantity)
+            {
+                MessageBox.Show("У вас не хватает акций ;(");
+                return;
+            }
+            else if(number < existingStock.Quantity)
+            {
+                existingStock.Quantity -= number;
+                if (myWallet != null)
+                {
+                    myWallet.Amount += number * existingStock.Price;
+                }
+                
+            }
+            else if (number == existingStock.Quantity && myWallet!=null)
+            {
+                myWallet.Amount += number * existingStock.Price;
+                context.ActionsOwned.Remove(existingStock);
+            }
+                
+        }
+        await context.SaveChangesAsync();
+        await RefreshOwnedStocks();
+    }
+    private async void Bye_Click(object sender, RoutedEventArgs e)
+    {
+        using var context = new ApplicationDbContext(_options);
+        var selectedStock = dataGrid.SelectedItem as ActionsDollars;
+        
+
+        if (selectedStock == null)
+        {
+            MessageBox.Show("Пожалуйста, выберите акцию для покупки!");
+            return;
+        }
+        string text = TextBye.Text;
+        int number = int.Parse(text);
+        var existingStock = await context.ActionsOwned.FirstOrDefaultAsync(x => x.ActionsId == selectedStock.Id);
+        var myWallet = await context.Wallet.FirstOrDefaultAsync(x => x.Id == 1);
+        if (existingStock != null)
+        {
+            if (myWallet == null || number * existingStock.Price > myWallet.Amount)
+            {
+                MessageBox.Show("У вас не хватает денег ;(");
+                return;
+            }
+            existingStock.Quantity += number;
+            myWallet.Amount -= number * existingStock.Price;
+        }
+        else
+        {
+            context.ActionsOwned.Add(new ActionsOwned
+            {
+                ActionsId = selectedStock.Id,
+                Quantity = number,
+                Price = selectedStock.PriceRub
+            });
+            if (myWallet != null && number * selectedStock.PriceRub <= myWallet.Amount)
+            {
+                myWallet.Amount -= number * selectedStock.PriceRub;
+            }
+            
+        }
+        await context.SaveChangesAsync();
+        await RefreshOwnedStocks();
+
+    }
+
+    private async Task RefreshOwnedStocks()
+    {
+        using var context = new ApplicationDbContext(_options);
+        var ownedStocks = await context.ActionsOwned.ToListAsync();
+        var wal = await context.Wallet.FirstOrDefaultAsync();
+        var usd = await Dollars();
+        var query = from action in context.Actions
+                    join sale in context.ActionsInSale on action.Id equals sale.ActionsId
+                    join owned in context.ActionsOwned on action.Id equals owned.ActionsId
+                    where sale.Date == DateTime.UtcNow.Date
+                    select new ActionsBought
+                    {
+                        Id = action.Id,
+                        Name = action.Name,
+                        Company = action.Company,
+                        Currency = action.Currency,
+                        Price = owned.Price,
+                        Quantity = owned.Quantity,
+                        PriceRub = sale.Price,
+                        PriceUsd = sale.Price / usd,
+                        Dynamics = sale.Price - owned.Price,
+
+                    };
+        dataGridOwned.ItemsSource = query.ToList();
+        if (wal == null)
+        {
+            MessageBox.Show("Сорри, баланса не существует -_-");
+        }
+        else
+        {
+            string formateWal = wal.Amount.ToString("F2");
+            textBlock2.Text = $"Баланс: {formateWal}";
+        }
     }
 }

@@ -66,7 +66,59 @@ namespace ActionApp.Migrations
                     b.ToTable("ActionsInSale", (string)null);
                 });
 
+            modelBuilder.Entity("ActionApp.Entities.ActionsOwned", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionsId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActionsId");
+
+                    b.ToTable("ActionsOwned", (string)null);
+                });
+
+            modelBuilder.Entity("ActionApp.Entities.Wallet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Wallet", (string)null);
+                });
+
             modelBuilder.Entity("ActionApp.Entities.ActionsInSale", b =>
+                {
+                    b.HasOne("ActionApp.Entities.ActionEntity", "ActionEntity")
+                        .WithMany()
+                        .HasForeignKey("ActionsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ActionEntity");
+                });
+
+            modelBuilder.Entity("ActionApp.Entities.ActionsOwned", b =>
                 {
                     b.HasOne("ActionApp.Entities.ActionEntity", "ActionEntity")
                         .WithMany()

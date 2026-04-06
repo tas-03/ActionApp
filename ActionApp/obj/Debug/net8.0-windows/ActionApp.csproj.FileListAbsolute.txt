@@ -112,3 +112,4 @@ C:\Users\ya_na\OneDrive\Рабочий стол\учеба\Сети и теле�
 C:\Users\ya_na\OneDrive\Рабочий стол\учеба\Сети и телекоммуникации\ActionApp\ActionApp\bin\Debug\net8.0-windows\tr\Microsoft.CodeAnalysis.Workspaces.resources.dll
 C:\Users\ya_na\OneDrive\Рабочий стол\учеба\Сети и телекоммуникации\ActionApp\ActionApp\bin\Debug\net8.0-windows\zh-Hans\Microsoft.CodeAnalysis.Workspaces.resources.dll
 C:\Users\ya_na\OneDrive\Рабочий стол\учеба\Сети и телекоммуникации\ActionApp\ActionApp\bin\Debug\net8.0-windows\zh-Hant\Microsoft.CodeAnalysis.Workspaces.resources.dll
+C:\Users\ya_na\OneDrive\Рабочий стол\учеба\Сети и телекоммуникации\ActionApp\ActionApp\obj\Debug\net8.0-windows\ActionApp.sourcelink.json
