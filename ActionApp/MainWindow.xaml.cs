@@ -161,7 +161,7 @@ public partial class MainWindow : Window
 
     public static decimal CountDynamics (decimal yesterday, decimal Today)
     {
-        return yesterday - Today;
+        return Today - yesterday;
     }
 
 
@@ -261,6 +261,107 @@ public partial class MainWindow : Window
 
     }
 
+    private async void AutoBuy_Click(object sender, RoutedEventArgs e)
+    {
+        var stocks = dataGrid.ItemsSource as List<ActionsDollars>;
+        if (stocks == null || stocks.Count == 0)
+        {
+            MessageBox.Show("Сначала загрузите данные!");
+            return;
+        }
+
+        var top10 = stocks.OrderByDescending(x => x.PriceForecast).Take(10).ToList();
+
+        using var context = new ApplicationDbContext(_options);
+        var myWallet = await context.Wallet.FirstOrDefaultAsync(x => x.Id == 1);
+        if (myWallet == null)
+        {
+            MessageBox.Show("Баланс не найден!");
+            return;
+        }
+
+        int bought = 0;
+        for (int i = 0; i < top10.Count; i++)
+        {
+            int quantity = 10 - i;
+            var stock = top10[i];
+            decimal totalCost = quantity * stock.PriceRub;
+
+            if (myWallet.Amount < totalCost)
+                continue;
+
+            var existingStock = await context.ActionsOwned.FirstOrDefaultAsync(x => x.ActionsId == stock.Id);
+            if (existingStock != null)
+            {
+                existingStock.Quantity += quantity;
+            }
+            else
+            {
+                context.ActionsOwned.Add(new ActionsOwned
+                {
+                    ActionsId = stock.Id,
+                    Quantity = quantity,
+                    Price = stock.PriceRub
+                });
+            }
+            myWallet.Amount -= totalCost;
+            bought++;
+        }
+
+        await context.SaveChangesAsync();
+        await RefreshOwnedStocks();
+        MessageBox.Show($"Автопокупка завершена. Куплено позиций: {bought} из 10.");
+    }
+
+    private async void AutoSell_Click(object sender, RoutedEventArgs e)
+    {
+        var stocks = dataGridOwned.ItemsSource as List<ActionsBought>;
+        if (stocks == null || stocks.Count == 0)
+        {
+            MessageBox.Show("Нет акций в портфеле!");
+            return;
+        }
+
+        var toSell = stocks.Where(x => x.Dynamics < 0)
+                           .OrderBy(x => x.PriceForecast)
+                           .ToList();
+
+        if (toSell.Count == 0)
+        {
+            MessageBox.Show("Нет дешевеющих акций для продажи.");
+            return;
+        }
+
+        using var context = new ApplicationDbContext(_options);
+        var myWallet = await context.Wallet.FirstOrDefaultAsync(x => x.Id == 1);
+
+        int soldCount = 0;
+        foreach (var stock in toSell)
+        {
+            int sellQuantity = (int)Math.Ceiling(stock.Quantity / 2.0);
+            var existingStock = await context.ActionsOwned.FirstOrDefaultAsync(x => x.ActionsId == stock.Id);
+            if (existingStock == null) continue;
+
+            if (sellQuantity >= existingStock.Quantity)
+            {
+                if (myWallet != null)
+                    myWallet.Amount += existingStock.Quantity * existingStock.Price;
+                context.ActionsOwned.Remove(existingStock);
+            }
+            else
+            {
+                existingStock.Quantity -= sellQuantity;
+                if (myWallet != null)
+                    myWallet.Amount += sellQuantity * existingStock.Price;
+            }
+            soldCount++;
+        }
+
+        await context.SaveChangesAsync();
+        await RefreshOwnedStocks();
+        MessageBox.Show($"Автопродажа завершена. Продано позиций: {soldCount}.");
+    }
+
     private async Task RefreshOwnedStocks()
     {
         using var context = new ApplicationDbContext(_options);
@@ -271,6 +372,18 @@ public partial class MainWindow : Window
                     join sale in context.ActionsInSale on action.Id equals sale.ActionsId
                     join owned in context.ActionsOwned on action.Id equals owned.ActionsId
                     where sale.Date == DateTime.UtcNow.Date
+                    let yesterday = context.ActionsInSale
+                        .Where(x => x.ActionsId == action.Id)
+                        .OrderBy(x => Math.Abs((x.Date.Date - DateTime.UtcNow.Date).TotalDays))
+                        .Skip(1)
+                        .Select(x => x.Price)
+                        .FirstOrDefault()
+                    let twoDaysAgo = context.ActionsInSale
+                        .Where(x => x.ActionsId == action.Id)
+                        .OrderBy(x => Math.Abs((x.Date.Date - DateTime.UtcNow.Date).TotalDays))
+                        .Skip(2)
+                        .Select(x => x.Price)
+                        .FirstOrDefault()
                     select new ActionsBought
                     {
                         Id = action.Id,
@@ -282,7 +395,7 @@ public partial class MainWindow : Window
                         PriceRub = sale.Price,
                         PriceUsd = sale.Price / usd,
                         Dynamics = sale.Price - owned.Price,
-
+                        PriceForecast = 3 * sale.Price + CountPriceForecast(yesterday, twoDaysAgo),
                     };
         dataGridOwned.ItemsSource = query.ToList();
         if (wal == null)

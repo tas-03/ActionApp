@@ -128,25 +128,37 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Label Content="Покупка" 
+                <Label Content="Покупка"
                        Grid.Column="0"
-                       HorizontalAlignment="Left" 
+                       HorizontalAlignment="Left"
                        FontSize="12"
                        FontWeight="Bold"
                        VerticalAlignment="Center"/>
 
-
-
-                <Button Content="Купить" 
+                <Button Content="Купить"
                         Grid.Column="2"
-                        HorizontalAlignment="Left" 
-                        Height="30" 
+                        HorizontalAlignment="Left"
+                        Height="30"
                         Width="100"
                         Click="Bye_Click"
                         Background="#CD5C5C"
                         Foreground="Black"
+                        BorderThickness="0"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"/>
+
+                <Button Content="Авто-покупка"
+                        Grid.Column="4"
+                        HorizontalAlignment="Left"
+                        Height="30"
+                        Width="120"
+                        Click="AutoBuy_Click"
+                        Background="#8B0000"
+                        Foreground="White"
                         BorderThickness="0"
                         FontWeight="SemiBold"
                         Cursor="Hand"/>
@@ -172,24 +184,38 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Label Content="Продажа" 
+                <Label Content="Продажа"
                        Grid.Column="0"
-                       HorizontalAlignment="Left" 
+                       HorizontalAlignment="Left"
                        FontSize="12"
                        FontWeight="Bold"
                        VerticalAlignment="Center"
                        Margin="0,0,10,0"/>
 
-                <Button Content="Продать" 
+                <Button Content="Продать"
                         Grid.Column="1"
-                        HorizontalAlignment="Left" 
-                        Height="30" 
+                        HorizontalAlignment="Left"
+                        Height="30"
                         Width="100"
                         Click="Sell_Click"
                         Background="#CD5C5C"
                         Foreground="Black"
+                        BorderThickness="0"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"/>
+
+                <Button Content="Авто-продажа"
+                        Grid.Column="3"
+                        HorizontalAlignment="Left"
+                        Height="30"
+                        Width="120"
+                        Click="AutoSell_Click"
+                        Background="#8B0000"
+                        Foreground="White"
                         BorderThickness="0"
                         FontWeight="SemiBold"
                         Cursor="Hand"/>
@@ -240,6 +266,7 @@
                     <DataGridTextColumn Header="Текущая цена(руб.)" Binding="{Binding PriceRub, StringFormat=F2}" Width="120"/>
                     <DataGridTextColumn Header="Текущая цена(usd.)" Binding="{Binding PriceUsd, StringFormat=F2}" Width="120"/>
                     <DataGridTextColumn Header="Динамика" Binding="{Binding Dynamics, StringFormat=F2}" Width="80"/>
+                    <DataGridTextColumn Header="Прогноз(руб.)" Binding="{Binding PriceForecast, StringFormat=F2}" Width="100"/>
                 </DataGrid.Columns>
 
                 <DataGrid.RowStyle>
@@ -268,17 +295,17 @@
                    FontWeight="Bold"           
                    FontSize="14"               
                    TextAlignment="Center"       
-                   Margin="0,0,264,1"/>
+                   Margin="0,0,331,10" Width="191"/>
 
         <TextBlock x:Name="textBlock2" 
                    Grid.Row="3"
                    HorizontalAlignment="Left" 
-                   VerticalAlignment="Bottom" 
+                   VerticalAlignment="Center" 
                    Height="35"
                  
                    FontWeight="Bold"           
                    FontSize="14"               
                    TextAlignment="Center"       
-                   Margin="228,0,0,3"/>
+                   Margin="317,0,0,0" Width="124"/>
     </Grid>
 </Window>

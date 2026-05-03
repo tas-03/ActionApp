@@ -17,6 +17,7 @@ namespace ActionApp
         public decimal PriceRub { get; set; } = 0;
         public decimal PriceUsd { get; set; }
         public decimal Dynamics { get; set; } = 0;
+        public decimal PriceForecast { get; set; } = 0;
 
     }
 }
